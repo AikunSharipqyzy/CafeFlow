@@ -1,0 +1,179 @@
+{%extends "layout/base/base-employee.html"%}
+
+{% block css %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/order-detail.css')}}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components/alert.css')}}">
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/order-detail.js') }}"></script>
+{% endblock %}
+
+{%block main%}
+{%include "layout/flash-alert.html"%}
+<div class="col-md-9 col-lg-10 mt-5">
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <h4 class="mb-1">Заказ #{{ order.id }}</h4>
+            <small class="text-muted">
+                Создан: <strong>{{ order.created_date.strftime('%H:%M %d/%m/%Y') }}</strong>
+            </small>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm fs-4" data-bs-toggle="modal"
+                data-bs-target="#logModal">
+            <i class="fa-regular fa-clock"></i> История
+        </button>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="{{ 'col-lg-6' if order.order_type.name == 'OFFLINE' else 'col-lg-3' }}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Информация о заказе</h6>
+
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Номер заказа</div>
+                        <div class="col-7 fw-semibold">#{{ order.id }}</div>
+                    </div>
+                    {% if order.order_type.name == 'OFFLINE' %}
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Столик</div>
+                        <div class="col-7 fw-semibold">{{ order.table_number }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Время создания</div>
+                        <div class="col-7">{{ order.created_date.strftime('%H:%M %d/%m/%Y') }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Статус заказа</div>
+                        <div class="col-7">
+                             <span class="badge status p-2 fw-semibold {{ order.status.name|lower }}">
+                                {{ order.status.value }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-muted d-block mb-1">Комментарий</span>
+                        <p class="mb-0 small">{{ order.note or 'Комментарий отсутствует' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if order.order_type.name == 'ONLINE' %}
+        <div class="col-lg-4">
+            <div class="card order-info-card h-100">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Информация о клиенте</h6>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">ФИО</div>
+                        <div class="col-7 fw-semibold">{{ order.customer.fullname }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Телефон</div>
+                        <div class="col-7 fw-semibold">{{ order.customer.phone }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">Адрес</div>
+                        <div class="col-7">{{ order.customer_address }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="{{ 'col-lg-6' if order.order_type.name == 'OFFLINE' else 'col-lg-5' }}">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="card-title mb-3">Итоговая сводка</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Всего позиций</span>
+                            <span class="fw-semibold">{{ total_order.total_quantity }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Сумма</span>
+                            <span class="fw-bold fs-5">{{ "{:,.0f}".format(total_order.total_amount) }}</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex flex-wrap gap-2 justify-content-end">
+                        {% if order.status.name not in ['COMPLETED', 'CANCELED'] %}
+                        {% if order.status.name == 'DELIVERING'%}
+                        {% if current_user.is_waiter %}
+                        <button type="button" class="btn btn-success" data-order-id="{{ order.id }}" onclick="nextStatus(this.dataset.orderId)">
+                            Завершить
+                        </button>
+                        {% endif %}
+                        {% elif order.status.name == 'READY_TO_PAY'%}
+                        {% if current_user.is_manager or current_user.is_cashier %}
+                        <a href="{{ url_for('api_employee.create_offline_payment', order_id=order.id) }}"
+                           class="btn btn-success text-decoration-none">
+                            Оплата Kaspi
+                        </a>
+                        {% endif %}
+                        {% else %}
+                        <button type="button" class="btn btn-success" data-order-id="{{ order.id }}" onclick="nextStatus(this.dataset.orderId)">
+                            Следующий статус
+                        </button>
+                        {% endif %}
+                        {% if current_user.is_authenticated and current_user.is_manager %}
+                        <button type="button" class="btn btn-outline-danger" data-order-id="{{ order.id }}"
+                                onclick="cancelStatus(this.dataset.orderId)">
+                            Отменить заказ
+                        </button>
+                        {% endif %}
+                        {% endif %}
+                        {% if order.is_editable %}
+                        <a href="{{ url_for('employee_web.edit_order', id=order.id) }}"
+                           class="btn btn-outline-primary">
+                            Редактировать заказ
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <h6 class="card-title mb-3">Состав заказа</h6>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th class="text-nowrap">Позиция</th>
+                        <th class="text-center">Количество</th>
+                        <th class="text-end">Цена</th>
+                        <th class="text-end">Сумма</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in order.details %}
+                    <tr>
+                        <td class="text-nowrap">
+                            {{ item.dish.name }}
+                        </td>
+                        <td class="text-center">
+                            {{ item.quantity }}
+                        </td>
+                        <td class="text-end">
+                            {{ "{:,.0f}".format(item.unit_price) }}
+                        </td>
+                        <td class="text-end fw-semibold">
+                            {{ "{:,.0f}".format(item.unit_price * item.quantity) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="logModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">

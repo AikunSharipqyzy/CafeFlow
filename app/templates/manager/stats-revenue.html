@@ -1,0 +1,256 @@
+{% extends "layout/base/base-employee.html" %}
+
+{% block css %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/stats-revenue.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function toggleInputs() {
+        const mode = document.getElementById("opt_year").checked;
+        const custom = document.getElementById("custom");
+        const year = document.getElementById("year");
+
+        if (mode) {
+            custom.classList.add("d-none");
+            year.classList.remove("d-none");
+        } else {
+            custom.classList.remove("d-none");
+            year.classList.add("d-none");
+        }
+    }
+
+    function loadChart(ctx, label, labels, data, type, colors, borderColors) {
+        new Chart(ctx, {
+            type: type,
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: label,
+                    data: data,
+                    backgroundColor: colors,
+                    borderColor: borderColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+        toggleInputs();
+
+        const chartEl = document.getElementById("revenueChart");
+        if (!chartEl) return;
+
+        const labels = JSON.parse(chartEl.dataset.labels || "[]");
+        const data = JSON.parse(chartEl.dataset.values || "[]");
+        const option = chartEl.dataset.option || "custom";
+        const selectedYear = chartEl.dataset.year || "";
+
+        const colors = data.map((_, idx) => {
+            const hue = (idx * 53) % 360;
+            return `hsla(${hue}, 65%, 55%, 0.6)`;
+        });
+
+        const borderColors = data.map((_, idx) => {
+            const hue = (idx * 53) % 360;
+            return `hsl(${hue}, 65%, 45%)`;
+        });
+
+        const ctx = chartEl.getContext("2d");
+        if (option === "year") {
+            loadChart(ctx, `Статистика выручки за ${selectedYear} год`, labels, data, "line", colors, borderColors);
+        } else {
+            loadChart(ctx, "Выручка по позициям меню", labels, data, "bar", colors, borderColors);
+        }
+    });
+</script>
+{% endblock %}
+
+{% block main %}
+{% set chart_labels = [] %}
+{% set chart_values = [] %}
+{% for s in stats %}
+    {% if s[1] %}
+        {% set _ = chart_labels.append(s[0]) %}
+        {% set _ = chart_values.append(s[1]) %}
+    {% endif %}
+{% endfor %}
+
+<div class="col-lg-10 px-md-3 pt-4 d-flex flex-column">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="fw-bold fs-3 text-dark mb-0">Статистика выручки</p>
+        <div class="d-flex gap-2">
+            <a href="#" class="btn btn-light border shadow-sm fw-bold" onclick="alert('Скоро появится...'); return false;">
+                <i class="fas fa-file-invoice me-2 text-muted"></i>Список чеков
+            </a>
+            <a href="#" class="btn btn-primary border shadow-sm fw-bold" onclick="alert('Скоро появится...'); return false;">
+                <i class="fas fa-chart-pie me-2"></i>Отчёт по выручке
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 flex-grow-1">
+        <div class="col-lg-8 d-flex flex-column">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded shadow">
+                        <p class="text-muted fw-bold mb-1 fs-5">ОБЩАЯ ВЫРУЧКА</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <h4 class="fw-bold mb-0">{{ "{:,.0f}".format(revenue).replace(",", " ") + " ₸" if revenue else "0 ₸" }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded shadow">
+                        <p class="text-muted fw-bold mb-1 fs-5">ВСЕГО ЗАКАЗОВ</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <h4 class="fw-bold mb-0">{{ order_count }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bg-white p-4 rounded shadow">
+                        <p class="text-muted fw-bold mb-1 fs-5">СРЕДНИЙ ЧЕК</p>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <h4 class="fw-bold mb-0">{{ "{:,.0f}".format(revenue / order_count).replace(",", " ") + " ₸" if order_count else "0 ₸" }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card shadow border-0 py-3 px-1 flex-grow-1 mb-4">
+                <div class="card-header bg-white border-0 d-flex align-items-center">
+                    <h5 class="fw-bold mb-0">ГРАФИК ВЫРУЧКИ</h5>
+                </div>
+                <div class="card-body position-relative" style="min-height: 320px;">
+                    <div class="w-100 h-100 d-flex align-items-center">
+                        <canvas id="revenueChart"
+                                data-labels='{{ chart_labels | tojson }}'
+                                data-values='{{ chart_values | tojson }}'
+                                data-option="{{ option or 'custom' }}"
+                                data-year="{{ year or '' }}"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <div class="card shadow border-0 p-2">
+                <div class="card-body">
+                    <form>
+                        <div class="mb-4">
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="option" id="opt_custom"
+                                       value="custom" autocomplete="off"
+                                       {{ 'checked' if (option == 'custom' or not option) else '' }}
+                                       onchange="toggleInputs()">
+                                <label class="btn btn-outline-primary fw-bold" for="opt_custom">По датам</label>
+
+                                <input type="radio" class="btn-check" name="option" id="opt_year"
+                                       value="year" autocomplete="off"
+                                       {{ 'checked' if option == 'year' else '' }}
+                                       onchange="toggleInputs()">
+                                <label class="btn btn-outline-primary fw-bold" for="opt_year">По году</label>
+                            </div>
+                        </div>
+
+                        <div id="custom">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold">С даты</label>
+                                <input type="date" class="form-control" name="from_date"
+                                       value="{{ from_date }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold">По дату</label>
+                                <input type="date" class="form-control" name="to_date"
+                                       value="{{ to_date }}">
+                            </div>
+                        </div>
+
+                        <div id="year" class="d-none">
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-bold">Выберите год</label>
+                                <select class="form-select" name="year">
+                                    <option value="2024" {{ 'selected' if year|int == 2024 else '' }}>2024 год</option>
+                                    <option value="2025" {{ 'selected' if year|int == 2025 else '' }}>2025 год</option>
+                                    <option value="2026" {{ 'selected' if year|int == 2026 else '' }}>2026 год</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-2">
+                            <i class="fas fa-filter me-2"></i>Сформировать отчёт
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card shadow border-0 flex-grow-1 d-flex flex-column pt-2 mb-4">
+                <div class="card-header bg-white border-0">
+                    {% if option == 'year' %}
+                    <h5 class="fw-bold mb-0">Выручка по месяцам</h5>
+                    {% else %}
+                    <h5 class="fw-bold mb-0">Проданные позиции</h5>
+                    {% endif %}
+                </div>
+                <div class="py-2 px-3 bg-light border-bottom d-flex text-muted fw-bold fs-6">
+                    {% if option == 'year' %}
+                    <div class="w-50 text-start">Месяц</div>
+                    <div class="w-50 text-end">Выручка</div>
+                    {% else %}
+                    <div class="col-6">Позиция</div>
+                    <div class="col-2 text-center">Кол-во</div>
+                    <div class="col-4 text-end">Выручка</div>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0 custom-scroll position-relative flex-grow-1">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 custom-scroll">
+                        <ul class="list-group list-group-flush">
+                            {% for s in stats %}
+                            <li class="list-group-item py-3 d-flex align-items-center border-0 border-bottom">
+                                {% if option == 'year' %}
+                                <div class="w-50 text-start">
+                                    <h6 class="mb-0 fw-bold text-black">{{ s[0] }}</h6>
+                                </div>
+                                <div class="w-50 text-end">
+                                    {% if s[1] %}
+                                    <span class="text-black fw-bold mb-0">{{ "{:,.0f}".format(s[1]).replace(",", " ") }} ₸</span>
+                                    {% else %}
+                                    0 ₸
+                                    {% endif %}
+                                </div>
+                                {% else %}
+                                <div class="col-6 text-start">
+                                    <h6 class="mb-0 fw-bold text-black">{{ s[0] }}</h6>
+                                </div>
+                                <div class="col-2 text-center">
+                                    <span class="text-black">{{ s[2] }}</span>
+                                </div>
+                                <div class="col-4 text-end">
+                                    {% if s[1] %}
+                                    <span class="text-black fw-bold mb-0">{{ "{:,.0f}".format(s[1]).replace(",", " ") }} ₸</span>
+                                    {% else %}
+                                    0 ₸
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

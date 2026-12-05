@@ -1,0 +1,18 @@
+{
+  "source": "github_api",
+  "repository": "AikunSharipqyzy/CafeFlow",
+  "generated_at_utc": "2026-12-02 12:32 UTC",
+  "counts": {
+    "total": 0,
+    "open": 0,
+    "closed": 0,
+    "in_progress": 0,
+    "blocked": 0,
+    "deployments": 0
+  },
+  "open_items": [],
+  "closed_items": [],
+  "in_progress_items": [],
+  "blocked_items": [],
+  "deployments": []
+}

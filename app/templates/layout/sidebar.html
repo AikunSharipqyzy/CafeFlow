@@ -1,0 +1,67 @@
+<div class="col-md-3 col-lg-2">
+    <div class="sidebar d-flex flex-column justify-content-between">
+        <div>
+            <div class="fw-bold fs-2 mb-4">CAFE</div>
+            <nav class="nav flex-column sidebar-menu mb-3 gap-2">
+                <a class="nav-link" href="{{ url_for('employee_web.dashboard') }}">
+                    <span class="icon-wrap">🏠</span>
+                    <span>Панель управления</span>
+                </a>
+                {% if current_user.is_authenticated and current_user.is_waiter %}
+                <a class="nav-link" href="{{ url_for('waiter_web.offline_order') }}">
+                    <span class="icon-wrap">📝</span>
+                    <span>Заказы в зале</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('waiter_web.goods_receipt') }}">
+                    <span class="icon-wrap">📋</span>
+                    <span>Приёмка товаров</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('waiter_web.report_inventory') }}">
+                    <span class="icon-wrap">📦</span>
+                    <span>Отчёт по остаткам</span>
+                </a>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.is_cashier %}
+                <a class="nav-link" href="{{ url_for('employee_web.cashier_shift') }}">
+                    <span class="icon-wrap">🧾</span>
+                    <span>Смена кассира</span>
+                </a>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.is_manager %}
+                <a class="nav-link" href="{{ url_for('manager.stats_revenue') }}">
+                    <span class="icon-wrap">📈</span>
+                    <span>Статистика выручки</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('manager.stats_dish') }}">
+                    <span class="icon-wrap">📊</span>
+                    <span>Статистика блюд</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('manager.stats_report') }}">
+                    <span class="icon-wrap">📑</span>
+                    <span>Отчёт по ингредиентам</span>
+                </a>
+                {% endif %}
+                <a class="nav-link" href="{{ url_for('employee_web.recipe') }}">
+                    <span class="icon-wrap">📖</span>
+                    <span>Рецепты</span>
+                </a>
+                <a class="nav-link" href="{{ url_for('auth.signout') }}">
+                    Выйти
+                </a>
+            </nav>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="user-avatar me-2"></div>
+            {% if current_user.is_authenticated %}
+                <div class="small">
+                    <div class="fw-semibold">{{ current_user.fullname }}</div>
+                    <div class="text-muted">{{ current_user.employee_role.value}}</div>
+                </div>
+            {% else %}
+                <div class="small">
+                    <div class="fw-semibold">Войти</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,128 @@
+{%extends "layout/base/base-home.html"%}
+
+{%block content%}
+<section class="background-section vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="text-left text-white col-md-5">
+            <h1 class="display-2 " style="font-family: 'Raleway'">ВЫБЕРИТЕ НАС ДЛЯ СВОЕГО КОФЕ</h1>
+        </div>
+    </div>
+</section>
+
+<section class="video-section vh-100 d-flex align-items-center position-relative overflow-hidden">
+    <video src="{{ url_for('static', filename='videos/video-home.mp4') }}" class="video" autoplay loop muted
+           playsinline>
+    </video>
+    <div class="video-overlay"></div>
+    <div class="container position-relative">
+        <div class="video-content text-center text-white col-md-5">
+            <h1 class="display-4" style="font-family: 'Raleway'">ИСКУССТВО ПРИГОТОВЛЕНИЯ КОФЕ</h1>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-black text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-4 mb-md-0 scroll-animate slide-left">
+                <h2 class="display-3" style="font-family: 'Raleway'">ДИЗАЙН С ЕСТЕСТВЕННЫМ СВЕТОМ</h2>
+                <h3 class="display-6 mb-4">ПРОСТРАНСТВО, КОТОРОЕ ВДОХНОВЛЯЕТ</h3>
+                <p class="lead">
+                    Наслаждайтесь атмосферой вдохновения в просторном архитектурном пространстве,
+                    наполненном естественным дневным светом.
+                </p>
+            </div>
+            <div class="col-md-1"></div>
+            <div class="col-md-5">
+                <div class="image-zoom">
+                    <img src="{{ url_for('static', filename='images/home/home-1.jpg') }}"
+                         alt="Интерьер кофейни"
+                         class="img-fluid shadow-lg">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-black text-white">
+    <div class="container">
+        <div class="row align-items-start scroll-animate slide-up">
+            <div class="col-lg-7 col-md-8">
+                <h2 class="display-5">СОВЕРШЕНСТВО В КАЖДОЙ ДЕТАЛИ</h2>
+                <h2 class="display-5 mb-4">ВНИМАТЕЛЬНОСТЬ НА КАЖДОМ ЭТАПЕ</h2>
+                <p class="lead mb-4">
+                    Опираясь на традиции мастеров,
+                    мы стремимся к безупречному качеству.
+                    От отбора зерна до техники заваривания —
+                    каждый этап контролируется с максимальной точностью.
+                </p>
+            </div>
+            <div class="col-lg-5 col-md-4">
+                <div class="border border-white-50 p-3">
+                    <p class="small mb-0">УЗНАТЬ БОЛЬШЕ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="quality-section py-5 bg-black text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="image-zoom">
+                    <img src="{{ url_for('static', filename='images/home/home-2.jpg') }}"
+                         alt="Кофейные зёрна"
+                         class="img-fluid shadow-lg">
+                </div>
+                <div class="scroll-animate slide-up mt-3">
+                    <h3>ПОДЛИННАЯ ИСТОРИЯ ЗЕРНА</h3>
+                    <p>
+                        Путешествие по известным кофейным регионам. Отборные зёрна, бережно обжаренные
+                        вручную, чтобы раскрыть всю глубину природного вкуса...
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="image-zoom">
+                    <img src="{{ url_for('static', filename='images/home/home-3.jpg') }}"
+                         alt="Кофейное оборудование"
+                         class="img-fluid shadow-lg">
+                </div>
+                <div class="scroll-animate slide-up mt-3">
+                    <h3>МАСТЕРСКАЯ ЭКСТРАКЦИИ</h3>
+                    <p>
+                        Сочетание традиций и ремесла, где передовые технологии приготовления встречаются
+                        с мастерством бариста ради идеального эспрессо...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-black text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-5 mb-4 mb-md-0">
+                <div class="image-zoom">
+                    <img src="{{ url_for('static', filename='images/home/home-4.jpg') }}"
+                         alt="CAFE"
+                         class="img-fluid shadow-lg">
+                </div>
+            </div>
+            <div class="col-md-1"></div>
+            <div class="col-md-6 scroll-animate slide-right text-md-end">
+                <h2 class="display-5" style="font-family: 'Raleway'">БОЛЬШЕ, ЧЕМ ПРОСТО КОФЕЙНЯ</h2>
+                <h3 class="display-6 fw-bold mb-4" style="font-family: 'Raleway'">Характер и стиль</h3>
+                <p class="lead">
+                    CAFE создано из любви к своему делу. Мы не просто варим кофе, а дарим
+                    впечатления — там, где искусство бариста, продуманная архитектура и традиции соединяются воедино.
+                </p>
+                <a href="#" class="btn btn-outline-light">Наша история</a>
+            </div>
+        </div>
+    </div>
+</section>
+{%endblock%}

@@ -1,0 +1,55 @@
+{% extends "layout/base/base-main.html" %}
+
+{% block content %}
+{% include "layout/flash-alert.html" %}
+<div class="container-fluid px-5 mb-5" style="margin-top: 120px">
+    <div class="row">
+        <div class="col-md-2 col-12">
+            <ul class="nav flex-column menu-sidebar">
+                {% for cg in category_groups %}
+                <li class="nav-item menu-title fs-4">{{ cg.name }}</li>
+                {% for dc in cg.categories %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.menu', dishCate=dc.id) }}">{{ dc.name }}</a>
+                </li>
+                {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-10 col-12 fs-4">
+            <div class="mb-3 text-muted">
+                {% if current_cate %}
+                <div class="mb-2 text-muted">
+                    <a class="text-decoration-none text-muted" href="{{ url_for('main.menu') }}">Меню</a>
+                    / <span class="fw-semibold">{{ current_cate.name }}</span>
+                </div>
+                {% else %}
+                <h2 class="fw-bold mb-3 text-black">МЕНЮ</h2>
+                {% endif %}
+            </div>
+            <hr>
+            <div class="row row-cols-md-4 g-4" style="padding: 0.5rem">
+                {% for d in dishes %}
+                <div class="col d-flex flex-column">
+                    <div class="image-zoom-dish">
+                        <img class="img-fluid shadow-lg" src="{{ d.image }}" alt="{{ d.name }}">
+                    </div>
+                    <h4 class="card-title mt-3 mb-1 fs-5 fw-semibold" style="font-family: 'Montserrat', sans-serif">{{ d.name }}</h4>
+                    <div class="card-body px-0 pt-1 pb-0 d-flex align-items-center justify-content-between gap-2 mt-auto">
+                        <span class="fs-5 fw-bold text-dark">{{ "{:,.0f}".format(d.price).replace(",", " ") }} &#8376;</span>
+                        {% if current_user.is_authenticated and current_user.is_customer %}
+                        <button type="button" class="btn btn-detail"
+                                data-dish-id="{{ d.id }}"
+                                data-dish-name="{{ d.name }}"
+                                data-dish-price="{{ d.price }}"
+                                data-dish-image="{{ d.image }}"
+                                onclick="addToCart(this.dataset.dishId, this.dataset.dishName, Number(this.dataset.dishPrice), this.dataset.dishImage);">В корзину</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
