@@ -1,0 +1,41 @@
+name: PM Weekly Sprint Report
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Каждый понедельник в 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate 2-sprint PM report
+        env:
+          GH_REPO: AikunSharipqyzy/CafeFlow
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLLAMA_URL: ${{ vars.OLLAMA_URL }}
+          OLLAMA_MODEL: qwen2.5-coder:7b
+          SPRINT_DAYS: "28"
+          OUTPUT_PATH: docs/pm/sprint_report_2sprints.md
+        run: python scripts/pm_sprint_report.py
+
+      - name: Commit updated report if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/pm/sprint_report_2sprints.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(pm): update 2-sprint status report"
+            git push
+          fi
