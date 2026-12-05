@@ -108,9 +108,6 @@ my-project/
 
 ```
 
-[🔗 Ссылка на отчёт](https://docs.google.com/document/d/15nWI9YdeIARDgWQJ-SCU5-yRNv5mMneK1sZlB87JABA/edit?usp=sharing)
-
-[🔗 Ссылка на веб-сайт](https://trongtin2005.pythonanywhere.com/) (возможно, на момент просмотра уже недоступен из-за лимитов/бюджета :D)
 
 ```
 
